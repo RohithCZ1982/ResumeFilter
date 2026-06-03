@@ -286,6 +286,15 @@ for i in range(1440):  # 24 hours
 
 ---
 
+## ⚡ Faster Alternative: Automated Setup Script
+
+Instead of manual steps, download and run the automatic setup script:
+
+📄 See [colab_setup.py](colab_setup.py) — copies entire setup into one Colab cell  
+📄 See [COLAB_QUICK_START.md](COLAB_QUICK_START.md) — quick reference with one-click commands
+
+---
+
 ## Next Steps
 
 1. **Deploy to production:** Use Google Cloud Run, AWS Lambda, or Heroku
