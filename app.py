@@ -362,6 +362,15 @@ if results is not None:
     elif sort_by == "File Name":
         filtered.sort(key=lambda r: r["file_name"].lower())
 
+    no_results_fallback = False
+    if not filtered and results:
+        no_results_fallback = True
+        st.info(
+            "No candidates match the active filters. Showing all scanned resumes with their match scores. "
+            "Candidates below the threshold are shown as no match."
+        )
+        filtered = results[:]
+
     # Trim to top_n after filters
     display_results = filtered[:top_n]
 
@@ -377,6 +386,7 @@ if results is not None:
                 "File Name": r["file_name"],
                 "Match %": r["score"],
                 "Strength": r["strength"],
+                "Status": "No Match" if min_score > 0 and r["score"] < min_score else "Matched",
                 "Experience": r["experience"],
                 "Key Matches": ", ".join(r["key_matches"][:10]),
                 "Parse Error": r["parse_error"] or "",
@@ -418,6 +428,7 @@ if results is not None:
                     "File Name": r["file_name"],
                     "Match %": r["score"],
                     "Strength": r["strength"],
+                    "Status": "No Match" if min_score > 0 and r["score"] < min_score else "Matched",
                     "Experience": r["experience"],
                     "Key Matches": ", ".join(r["key_matches"][:8]),
                 }
