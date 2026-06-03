@@ -518,8 +518,7 @@ if results is not None:
         err_html = (
             f'<div class="err-box">⚠️ {r["parse_error"]}</div>' if r.get("parse_error") else ""
         )
-        st.markdown(
-            f"""
+        result_html = f"""
             <div class="result-card" style="border-left-color:{score_color}">
                 <div style="display:flex; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
                     <div style="min-width:70px; text-align:center;">
@@ -538,9 +537,8 @@ if results is not None:
                     </div>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        """
+        st.markdown(result_html, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
