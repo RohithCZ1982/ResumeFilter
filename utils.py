@@ -242,6 +242,14 @@ def export_pdf(df: pd.DataFrame) -> bytes:
 
     display_cols = ["Rank", "File Name", "Match %", "Strength", "Experience", "Key Matches"]
     available = [c for c in display_cols if c in df.columns]
+
+    # If there are no available columns or no rows, show a friendly message
+    if not available or df.empty:
+        msg = "No results to display. No candidates matched or no data available."
+        elements.append(Paragraph(msg, styles["Normal"]))
+        doc.build(elements)
+        return buf.getvalue()
+
     table_data = [available]
     for _, row in df.iterrows():
         table_data.append([str(row.get(c, "")) for c in available])
