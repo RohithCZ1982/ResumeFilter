@@ -24,6 +24,32 @@ def clean_text(text: str) -> str:
     return text
 
 
+def extract_skills_section(text: str) -> str:
+    """
+    Extract the Skills section from a resume.
+    Looks for patterns like "Skills:", "Technical Skills:", "Core Competencies:", etc.
+    Returns the extracted skills text or empty string if not found.
+    """
+    if not text:
+        return ""
+    
+    # Pattern to find skills section header
+    patterns = [
+        r"(?:^|\n)\s*(?:technical\s+)?skills\s*:?(.+?)(?:^|\n)\s*(?:experience|education|projects|certif|awards|summary|objective|about)",
+        r"(?:^|\n)\s*core\s+(?:skills|competencies)\s*:?(.+?)(?:^|\n)\s*(?:experience|education|projects|certif|awards|summary|objective)",
+        r"(?:^|\n)\s*(?:professional\s+)?expertise\s*:?(.+?)(?:^|\n)\s*(?:experience|education|projects|certif|awards)",
+        r"(?:^|\n)\s*key\s+(?:skills|competencies)\s*:?(.+?)(?:^|\n)\s*(?:experience|education|projects|certif|awards)",
+    ]
+    
+    text_lower = text.lower()
+    for pattern in patterns:
+        match = re.search(pattern, text_lower, re.IGNORECASE | re.DOTALL)
+        if match:
+            return match.group(1).strip()
+    
+    return ""
+
+
 def extract_keywords(text: str, top_n: int = 30) -> List[str]:
     """
     Return the top-N meaningful words from *text* by frequency,
@@ -50,8 +76,27 @@ def extract_keywords(text: str, top_n: int = 30) -> List[str]:
 
 
 def find_matching_keywords(jd_text: str, resume_text: str, top_n: int = 15) -> List[str]:
-    """Return keywords that appear in both JD and resume (case-insensitive)."""
+    """
+    Return keywords that appear in both JD and resume.
+    Prioritizes keywords from the dedicated Skills section of the resume.
+    """
     jd_keywords = set(extract_keywords(jd_text, top_n=60))
+    
+    # First, try to extract skills from dedicated Skills section
+    skills_section = extract_skills_section(resume_text)
+    
+    if skills_section:
+        # Extract keywords from skills section only
+        skills_words = set(re.findall(r"\b[a-zA-Z][a-zA-Z\+\#]{2,}\b", skills_section.lower()))
+        matches = jd_keywords & skills_words
+        
+        if matches:
+            # If we found matches in skills section, prioritize them
+            # Preserve JD frequency ordering
+            ordered = [k for k in extract_keywords(jd_text, top_n=60) if k in matches]
+            return ordered[:top_n]
+    
+    # Fallback: if no dedicated skills section found, use entire resume text
     resume_words = set(re.findall(r"\b[a-zA-Z][a-zA-Z\+\#]{2,}\b", resume_text.lower()))
     matches = jd_keywords & resume_words
     # Preserve rough JD frequency ordering
